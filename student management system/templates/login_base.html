@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+
+{% block title %}Login{% endblock %}
+
+{% block head %}
+<style>
+  body { overflow: hidden; }
+  .app-layout, .sidebar, .main-content, .topbar { display: none !important; }
+</style>
+{% endblock %}
+
+{% block content %}{% endblock %}
+
+{% block scripts %}
+<script>
+  // Prevent base layout from showing on login page
+  document.querySelector('.app-layout').style.display = 'none';
+</script>
+{% endblock %}

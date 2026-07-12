@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+
+{% block title %}Search Students{% endblock %}
+{% block page_title %}Search Students{% endblock %}
+{% block page_subtitle %}Find any student instantly{% endblock %}
+
+{% block content %}
+<!-- Breadcrumb -->
+<nav class="breadcrumb-nav">
+  <a href="{{ url_for('dashboard') }}"><i class="bi bi-house-fill"></i> Home</a>
+  <span class="separator">/</span>
+  <span style="color:var(--primary);font-weight:600;">Search</span>
+</nav>
+
+<!-- Search Form -->
+<div class="card mb-4">
+  <div class="card-body" style="padding:28px;">
+    <form method="GET" action="{{ url_for('search') }}" id="searchForm">
+      <div style="position:relative;">
+        <i class="bi bi-search" style="position:absolute;left:18px;top:50%;transform:translateY(-50%);font-size:20px;color:var(--text-muted);pointer-events:none;"></i>
+        <input type="text" name="q" id="searchPageInput"
+               class="form-control" value="{{ query }}"
+               placeholder="Search by name, roll number, department, phone, email…"
+               style="padding:16px 18px 16px 50px;font-size:15px;border-radius:var(--radius-lg);"
+               autocomplete="off" />
+        {% if query %}
+          <a href="{{ url_for('search') }}"
+             style="position:absolute;right:16px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--text-muted);text-decoration:none;font-size:20px;transition:var(--transition-fast);">&times;</a>
+        {% endif %}
+      </div>
+      <div class="d-flex gap-3 mt-3 flex-wrap">
+        <button type="submit" class="btn btn-primary">
+          <i class="bi bi-search"></i> Search
+        </button>
+        <a href="{{ url_for('search') }}" class="btn btn-outline">
+          <i class="bi bi-x"></i> Clear
+        </a>
+        <span style="font-size:12px;color:var(--text-muted);align-self:center;margin-left:auto;" id="searchCount">
+          {% if query %}{{ results | length }} student{{ 's' if results | length != 1 else '' }} found{% endif %}
+        </span>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Results -->
+{% if query %}
+  {% if results %}
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">
+          <i class="bi bi-list-ul"></i>
+          Search Results
+          <span style="font-size:13px;font-weight:400;color:var(--text-muted);">
+            — {{ results | length }} match{{ 'es' if results | length != 1 else '' }} for "<strong>{{ query }}</strong>"
+          </span>
+        </div>
+      </div>
+      <div class="table-wrapper">
+        <table class="modern-table">
+          <thead>
+            <tr>
+              <th style="cursor:default;">Photo</th>
+              <th style="cursor:default;">Roll No.</th>
+              <th style="cursor:default;">Name</th>
+              <th style="cursor:default;">Department</th>
+              <th style="cursor:default;">Year · Semester</th>
+              <th style="cursor:default;">Email</th>
+              <th style="cursor:default;">Phone</th>
+              <th style="cursor:default;">Status</th>
+              <th style="cursor:default;">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for s in results %}
+            <tr class="student-row">
+              <td>
+                {% if s.photo %}
+                  <img src="{{ url_for('static', filename='images/uploads/' ~ s.photo) }}"
+                       alt="{{ s.name }}" class="student-avatar-sm" />
+                {% else %}
+                  <div class="student-avatar-placeholder">{{ s.name[0] | upper }}</div>
+                {% endif %}
+              </td>
+              <td>
+                <code style="font-size:12px;background:var(--bg);padding:3px 7px;border-radius:4px;">
+                  {{ s.roll_number }}
+                </code>
+              </td>
+              <td>
+                <div style="font-weight:600;">{{ s.name }}</div>
+                <div style="font-size:11px;color:var(--text-muted);">{{ s.registration_number }}</div>
+              </td>
+              <td>{{ s.department }}</td>
+              <td>{{ s.year }} · {{ s.semester }}</td>
+              <td>{{ s.email }}</td>
+              <td>{{ s.phone }}</td>
+              <td>
+                <span class="badge-pill badge-{{ s.status.lower() }}">
+                  <i class="bi bi-circle-fill" style="font-size:7px;"></i>
+                  {{ s.status }}
+                </span>
+              </td>
+              <td>
+                <div class="d-flex gap-2">
+                  <a href="{{ url_for('student_details', student_id=s.id) }}"
+                     class="btn btn-icon btn-outline" title="View" style="color:var(--primary);">
+                    <i class="bi bi-eye-fill"></i>
+                  </a>
+                  <a href="{{ url_for('edit_student', student_id=s.id) }}"
+                     class="btn btn-icon btn-outline" title="Edit" style="color:var(--warning);">
+                    <i class="bi bi-pencil-fill"></i>
+                  </a>
+                  <button onclick="confirmDelete({{ s.id }}, '{{ s.name | e }}')"
+                          class="btn btn-icon btn-outline" title="Delete" style="color:var(--danger);">
+                    <i class="bi bi-trash3-fill"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  {% else %}
+    <div class="card">
+      <div class="empty-state" style="padding:80px 24px;">
+        <div class="empty-icon">🔍</div>
+        <div class="empty-title">No Results Found</div>
+        <div class="empty-text">
+          No students found matching "<strong>{{ query }}</strong>".<br>
+          Try a different name, roll number, or department.
+        </div>
+        <a href="{{ url_for('add_student') }}" class="btn btn-primary">
+          <i class="bi bi-person-plus-fill"></i> Add New Student
+        </a>
+      </div>
+    </div>
+  {% endif %}
+{% else %}
+  <!-- Empty state - no query yet -->
+  <div class="card">
+    <div class="empty-state" style="padding:80px 24px;">
+      <div class="empty-icon" style="animation:float 3s ease-in-out infinite;">🎓</div>
+      <div class="empty-title">Search for Students</div>
+      <div class="empty-text">
+        Type a student's name, roll number, department, phone, or email above<br>to find their records instantly.
+      </div>
+      <div class="d-flex gap-3 justify-content-center flex-wrap" style="margin-top:16px;">
+        <a href="{{ url_for('students') }}" class="btn btn-outline">
+          <i class="bi bi-people-fill"></i> Browse All Students
+        </a>
+        <a href="{{ url_for('add_student') }}" class="btn btn-primary">
+          <i class="bi bi-person-plus-fill"></i> Add Student
+        </a>
+      </div>
+    </div>
+  </div>
+{% endif %}
+{% endblock %}

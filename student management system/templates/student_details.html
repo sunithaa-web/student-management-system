@@ -1,0 +1,234 @@
+{% extends "base.html" %}
+
+{% block title %}{{ student.name }} — Details{% endblock %}
+{% block page_title %}Student Profile{% endblock %}
+{% block page_subtitle %}{{ student.roll_number }}{% endblock %}
+
+{% block head %}
+<style>
+  @media print {
+    .sidebar, .topbar, .breadcrumb-nav, .action-btns, .sidebar-overlay { display: none !important; }
+    .main-content { margin-left: 0 !important; }
+    .page-content { padding: 0 !important; }
+    .profile-hero { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Breadcrumb -->
+<nav class="breadcrumb-nav">
+  <a href="{{ url_for('dashboard') }}"><i class="bi bi-house-fill"></i> Home</a>
+  <span class="separator">/</span>
+  <a href="{{ url_for('students') }}">Students</a>
+  <span class="separator">/</span>
+  <span style="color:var(--primary);font-weight:600;">{{ student.name }}</span>
+</nav>
+
+<!-- Profile Hero -->
+<div class="profile-hero">
+  {% if student.photo %}
+    <img src="{{ url_for('static', filename='images/uploads/' ~ student.photo) }}"
+         alt="{{ student.name }}" class="profile-avatar" />
+  {% else %}
+    <div class="profile-avatar-placeholder">{{ student.name[0] | upper }}</div>
+  {% endif %}
+  <div class="profile-info">
+    <div class="profile-name">{{ student.name }}</div>
+    <div class="profile-roll">
+      <i class="bi bi-credit-card-2-front"></i> {{ student.roll_number }}
+      &nbsp;·&nbsp;
+      <i class="bi bi-file-text"></i> {{ student.registration_number }}
+    </div>
+    <div class="profile-tags">
+      <span class="profile-tag"><i class="bi bi-building"></i> {{ student.department }}</span>
+      <span class="profile-tag"><i class="bi bi-calendar3"></i> {{ student.year }}</span>
+      <span class="profile-tag"><i class="bi bi-journal-bookmark-fill"></i> {{ student.semester }}</span>
+      <span class="profile-tag" style="background:{% if student.status=='Active' %}rgba(16,185,129,.25){% else %}rgba(239,68,68,.25){% endif %};">
+        <i class="bi bi-circle-fill" style="font-size:8px;"></i> {{ student.status }}
+      </span>
+      {% if student.blood_group %}
+        <span class="profile-tag" style="background:rgba(239,68,68,.2);">
+          <i class="bi bi-droplet-fill" style="color:#fca5a5;"></i> {{ student.blood_group }}
+        </span>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<!-- Action Buttons -->
+<div class="action-btns d-flex gap-3 flex-wrap mb-4">
+  <a href="{{ url_for('edit_student', student_id=student.id) }}" class="btn btn-primary">
+    <i class="bi bi-pencil-fill"></i> Edit Student
+  </a>
+  <button onclick="printStudent()" class="btn btn-outline">
+    <i class="bi bi-printer-fill"></i> Print
+  </button>
+  <button onclick="confirmDelete({{ student.id }}, '{{ student.name | e }}')"
+          class="btn btn-danger">
+    <i class="bi bi-trash3-fill"></i> Delete
+  </button>
+  <a href="{{ url_for('students') }}" class="btn btn-outline">
+    <i class="bi bi-arrow-left"></i> Back
+  </a>
+</div>
+
+<!-- Details Cards -->
+<div class="row g-3">
+  <!-- Personal Information -->
+  <div class="col-12 col-md-6">
+    <div class="card h-100">
+      <div class="card-header">
+        <div class="card-title"><i class="bi bi-person-fill"></i> Personal Information</div>
+      </div>
+      <div class="card-body">
+        <div class="info-grid">
+          <div class="info-item">
+            <span class="info-label">Full Name</span>
+            <span class="info-value">{{ student.name }}</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Gender</span>
+            <span class="info-value">
+              <span class="badge-pill badge-{{ student.gender.lower() }}">
+                <i class="bi bi-gender-{{ student.gender.lower() }}"></i>
+                {{ student.gender }}
+              </span>
+            </span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Date of Birth</span>
+            <span class="info-value">{{ student.dob.strftime('%d %b %Y') if student.dob else '—' }}</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Age</span>
+            <span class="info-value">{{ student.age ~ ' years' if student.age else '—' }}</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Blood Group</span>
+            <span class="info-value">{{ student.blood_group or '—' }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Academic Information -->
+  <div class="col-12 col-md-6">
+    <div class="card h-100">
+      <div class="card-header">
+        <div class="card-title"><i class="bi bi-mortarboard-fill"></i> Academic Information</div>
+      </div>
+      <div class="card-body">
+        <div class="info-grid">
+          <div class="info-item">
+            <span class="info-label">Roll Number</span>
+            <span class="info-value">
+              <code style="background:var(--bg);padding:3px 8px;border-radius:4px;">{{ student.roll_number }}</code>
+            </span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Registration No.</span>
+            <span class="info-value">
+              <code style="background:var(--bg);padding:3px 8px;border-radius:4px;">{{ student.registration_number }}</code>
+            </span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Department</span>
+            <span class="info-value">{{ student.department }}</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Year</span>
+            <span class="info-value">{{ student.year }}</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Semester</span>
+            <span class="info-value">{{ student.semester }}</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Status</span>
+            <span class="info-value">
+              <span class="badge-pill badge-{{ student.status.lower() }}">
+                <i class="bi bi-circle-fill" style="font-size:7px;"></i> {{ student.status }}
+              </span>
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Contact Details -->
+  <div class="col-12 col-md-6">
+    <div class="card h-100">
+      <div class="card-header">
+        <div class="card-title"><i class="bi bi-envelope-fill"></i> Contact Details</div>
+      </div>
+      <div class="card-body">
+        <div class="info-grid">
+          <div class="info-item">
+            <span class="info-label">Email</span>
+            <span class="info-value">
+              <a href="mailto:{{ student.email }}" style="color:var(--primary);text-decoration:none;">
+                {{ student.email }}
+              </a>
+            </span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Phone</span>
+            <span class="info-value">
+              <a href="tel:{{ student.phone }}" style="color:var(--primary);text-decoration:none;">
+                {{ student.phone }}
+              </a>
+            </span>
+          </div>
+          <div class="info-item" style="grid-column:1/-1;">
+            <span class="info-label">Address</span>
+            <span class="info-value">{{ student.address or '—' }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Guardian Information -->
+  <div class="col-12 col-md-6">
+    <div class="card h-100">
+      <div class="card-header">
+        <div class="card-title"><i class="bi bi-shield-fill-check"></i> Guardian Information</div>
+      </div>
+      <div class="card-body">
+        <div class="info-grid">
+          <div class="info-item">
+            <span class="info-label">Guardian Name</span>
+            <span class="info-value">{{ student.guardian_name or '—' }}</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Guardian Phone</span>
+            <span class="info-value">
+              {% if student.guardian_phone %}
+                <a href="tel:{{ student.guardian_phone }}" style="color:var(--primary);text-decoration:none;">
+                  {{ student.guardian_phone }}
+                </a>
+              {% else %}—{% endif %}
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Metadata -->
+  <div class="col-12">
+    <div class="card">
+      <div class="card-body" style="padding:16px 24px;">
+        <div class="d-flex gap-3 flex-wrap" style="font-size:12px;color:var(--text-muted);">
+          <span><i class="bi bi-calendar-plus"></i> Added: {{ student.created_at.strftime('%d %b %Y, %I:%M %p') if student.created_at else '—' }}</span>
+          <span><i class="bi bi-calendar-check"></i> Updated: {{ student.updated_at.strftime('%d %b %Y, %I:%M %p') if student.updated_at else '—' }}</span>
+          <span><i class="bi bi-hash"></i> ID: {{ student.id }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,261 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block page_subtitle %}Welcome back, {{ current_user.username | title }}!{% endblock %}
+
+{% block content %}
+<!-- Breadcrumb -->
+<nav class="breadcrumb-nav" aria-label="breadcrumb">
+  <i class="bi bi-house-fill"></i>
+  <span>Home</span>
+  <span class="separator">/</span>
+  <span style="color:var(--primary);font-weight:600;">Dashboard</span>
+</nav>
+
+<!-- ── Stat Cards ── -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-xl-3">
+    <div class="stat-card" style="--accent:#2563eb;">
+      <div class="stat-icon" style="background:#dbeafe;">
+        <i class="bi bi-people-fill" style="color:#2563eb;"></i>
+      </div>
+      <div class="stat-info">
+        <div class="stat-value" data-count="{{ total_students }}">{{ total_students }}</div>
+        <div class="stat-label">Total Students</div>
+        <div class="stat-trend"><i class="bi bi-arrow-up-short"></i> All enrolled</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-xl-3">
+    <div class="stat-card" style="--accent:#06b6d4;">
+      <div class="stat-icon" style="background:#cffafe;">
+        <i class="bi bi-gender-male" style="color:#0891b2;"></i>
+      </div>
+      <div class="stat-info">
+        <div class="stat-value" data-count="{{ male_students }}">{{ male_students }}</div>
+        <div class="stat-label">Male Students</div>
+        {% if total_students %}
+        <div class="stat-trend" style="color:#0891b2;">
+          {{ ((male_students / total_students) * 100) | round(1) }}%
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-xl-3">
+    <div class="stat-card" style="--accent:#ec4899;">
+      <div class="stat-icon" style="background:#fce7f3;">
+        <i class="bi bi-gender-female" style="color:#db2777;"></i>
+      </div>
+      <div class="stat-info">
+        <div class="stat-value" data-count="{{ female_students }}">{{ female_students }}</div>
+        <div class="stat-label">Female Students</div>
+        {% if total_students %}
+        <div class="stat-trend" style="color:#db2777;">
+          {{ ((female_students / total_students) * 100) | round(1) }}%
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-xl-3">
+    <div class="stat-card" style="--accent:#10b981;">
+      <div class="stat-icon" style="background:#d1fae5;">
+        <i class="bi bi-building" style="color:#059669;"></i>
+      </div>
+      <div class="stat-info">
+        <div class="stat-value" data-count="{{ departments }}">{{ departments }}</div>
+        <div class="stat-label">Departments</div>
+        <div class="stat-trend" style="color:#059669;">
+          {{ active_students }} active
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Quick Actions ── -->
+<div class="row g-3 mb-4">
+  <div class="col-12">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">
+          <i class="bi bi-lightning-fill"></i> Quick Actions
+        </div>
+        <span style="font-size:12px;color:var(--text-muted);">
+          <kbd>Alt</kbd>+<kbd>A</kbd> to add · <kbd>Alt</kbd>+<kbd>S</kbd> for list
+        </span>
+      </div>
+      <div class="card-body">
+        <div class="row g-3">
+          <div class="col-6 col-md-3">
+            <a href="{{ url_for('add_student') }}" class="quick-action" id="qa-add">
+              <div class="quick-action-icon" style="background:#dbeafe;">
+                <i class="bi bi-person-plus-fill" style="color:#2563eb;"></i>
+              </div>
+              <div class="quick-action-title">Add Student</div>
+              <div class="quick-action-desc">Enroll new student</div>
+            </a>
+          </div>
+          <div class="col-6 col-md-3">
+            <a href="{{ url_for('students') }}" class="quick-action" id="qa-view">
+              <div class="quick-action-icon" style="background:#d1fae5;">
+                <i class="bi bi-people-fill" style="color:#059669;"></i>
+              </div>
+              <div class="quick-action-title">View Students</div>
+              <div class="quick-action-desc">Browse all records</div>
+            </a>
+          </div>
+          <div class="col-6 col-md-3">
+            <a href="{{ url_for('search') }}" class="quick-action" id="qa-search">
+              <div class="quick-action-icon" style="background:#fce7f3;">
+                <i class="bi bi-search" style="color:#db2777;"></i>
+              </div>
+              <div class="quick-action-title">Search</div>
+              <div class="quick-action-desc">Find any student</div>
+            </a>
+          </div>
+          <div class="col-6 col-md-3">
+            <a href="javascript:exportCSV()" class="quick-action" id="qa-export">
+              <div class="quick-action-icon" style="background:#fef3c7;">
+                <i class="bi bi-file-earmark-spreadsheet-fill" style="color:#d97706;"></i>
+              </div>
+              <div class="quick-action-title">Export CSV</div>
+              <div class="quick-action-desc">Download data</div>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Recent Students + Dept Stats ── -->
+<div class="row g-3">
+  <!-- Recent Students -->
+  <div class="col-12 col-xl-7">
+    <div class="card h-100">
+      <div class="card-header">
+        <div class="card-title">
+          <i class="bi bi-clock-history"></i> Recently Added
+        </div>
+        <a href="{{ url_for('students') }}" class="btn btn-sm btn-outline">
+          View All <i class="bi bi-arrow-right"></i>
+        </a>
+      </div>
+      {% if recent_students %}
+      <div class="table-wrapper">
+        <table class="modern-table">
+          <thead>
+            <tr>
+              <th style="cursor:default;">Student</th>
+              <th style="cursor:default;">Roll No.</th>
+              <th style="cursor:default;">Department</th>
+              <th style="cursor:default;">Status</th>
+              <th style="cursor:default;">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for s in recent_students %}
+            <tr>
+              <td>
+                <div class="d-flex align-center gap-2">
+                  {% if s.photo %}
+                    <img src="{{ url_for('static', filename='images/uploads/' ~ s.photo) }}"
+                         alt="{{ s.name }}" class="student-avatar-sm" />
+                  {% else %}
+                    <div class="student-avatar-placeholder">{{ s.name[0] | upper }}</div>
+                  {% endif %}
+                  <div>
+                    <div style="font-weight:600;font-size:13px;">{{ s.name }}</div>
+                    <div style="font-size:11px;color:var(--text-muted);">{{ s.email }}</div>
+                  </div>
+                </div>
+              </td>
+              <td><code style="font-size:12px;background:var(--bg);padding:3px 7px;border-radius:4px;">{{ s.roll_number }}</code></td>
+              <td>{{ s.department }}</td>
+              <td>
+                <span class="badge-pill badge-{{ s.status.lower() }}">
+                  <i class="bi bi-circle-fill" style="font-size:7px;"></i>
+                  {{ s.status }}
+                </span>
+              </td>
+              <td>
+                <a href="{{ url_for('student_details', student_id=s.id) }}"
+                   class="btn btn-icon btn-outline" title="View">
+                  <i class="bi bi-eye-fill"></i>
+                </a>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="empty-state">
+        <div class="empty-icon">🎓</div>
+        <div class="empty-title">No Students Yet</div>
+        <div class="empty-text">Start by adding your first student to the system.</div>
+        <a href="{{ url_for('add_student') }}" class="btn btn-primary">
+          <i class="bi bi-person-plus-fill"></i> Add First Student
+        </a>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Department Breakdown -->
+  <div class="col-12 col-xl-5">
+    <div class="card h-100">
+      <div class="card-header">
+        <div class="card-title">
+          <i class="bi bi-bar-chart-fill"></i> Departments
+        </div>
+        <span style="font-size:12px;color:var(--text-muted);">{{ departments }} total</span>
+      </div>
+      <div class="card-body">
+        {% if dept_data %}
+          {% set max_count = dept_data | map(attribute=1) | max %}
+          {% for dept, count in dept_data %}
+          <div class="dept-bar">
+            <div class="dept-name" title="{{ dept }}">{{ dept }}</div>
+            <div class="dept-track">
+              <div class="dept-fill" data-width="{{ ((count / max_count) * 100) | round }}%" style="width:0%;"></div>
+            </div>
+            <div class="dept-count">{{ count }}</div>
+          </div>
+          {% endfor %}
+        {% else %}
+          <div class="empty-state" style="padding:32px 0;">
+            <div class="empty-icon" style="font-size:40px;">📊</div>
+            <div class="empty-title" style="font-size:16px;">No data yet</div>
+            <div class="empty-text">Department stats appear once students are added.</div>
+          </div>
+        {% endif %}
+
+        <!-- Gender pie summary -->
+        {% if total_students %}
+        <div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--border-light);">
+          <div style="font-size:12px;font-weight:600;color:var(--text-muted);margin-bottom:10px;text-transform:uppercase;letter-spacing:.05em;">Gender Distribution</div>
+          <div style="display:flex;height:10px;border-radius:99px;overflow:hidden;gap:2px;">
+            <div style="width:{{ ((male_students / total_students) * 100) | round }}%;background:#06b6d4;border-radius:99px;"></div>
+            <div style="width:{{ ((female_students / total_students) * 100) | round }}%;background:#ec4899;border-radius:99px;"></div>
+          </div>
+          <div style="display:flex;gap:16px;margin-top:8px;">
+            <div style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-secondary);">
+              <span style="width:10px;height:10px;background:#06b6d4;border-radius:50%;display:inline-block;"></span>
+              Male ({{ male_students }})
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-secondary);">
+              <span style="width:10px;height:10px;background:#ec4899;border-radius:50%;display:inline-block;"></span>
+              Female ({{ female_students }})
+            </div>
+          </div>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
